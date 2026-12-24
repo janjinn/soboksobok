@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssafy.sobok.mapper.UserMapper">
+
+    <!-- 회원 등록 -->
+    <insert id="insertUser"
+            parameterType="com.ssafy.sobok.domain.User"
+            useGeneratedKeys="true"
+            keyProperty="userId"
+            keyColumn="user_id">
+
+        INSERT INTO users (
+            login_id,
+            password_hash,
+            age
+        )
+        VALUES (
+            #{loginId},
+            #{passwordHash},
+            #{age,jdbcType=INTEGER}
+        )
+
+    </insert>
+
+    <!-- 로그인 아이디로 회원 조회 -->
+    <select id="findByLoginId"
+            resultType="com.ssafy.sobok.domain.User">
+
+        SELECT
+            user_id,
+            login_id,
+            password_hash,
+            age,
+            created_at
+        FROM users
+        WHERE login_id = #{loginId}
+
+    </select>
+
+    <!-- 회원 PK로 회원 조회 -->
+    <select id="findById"
+            resultType="com.ssafy.sobok.domain.User">
+
+        SELECT
+            user_id,
+            login_id,
+            age,
+            created_at
+        FROM users
+        WHERE user_id = #{userId}
+
+    </select>
+
+</mapper>

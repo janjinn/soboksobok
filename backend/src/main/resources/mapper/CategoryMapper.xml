@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssafy.sobok.mapper.CategoryMapper">
+    <!-- 중첩 record의 생성자 순서대로 컬럼을 연결한다. -->
+    <resultMap id="categoryRow" type="com.ssafy.sobok.dto.CategoryDtos$CategoryRow">
+        <constructor>
+            <idArg column="category_id" javaType="java.lang.Long"/>
+            <arg column="parent_id" javaType="java.lang.Long"/>
+            <arg column="name" javaType="java.lang.String"/>
+            <arg column="default_spending_type" javaType="java.lang.String"/>
+            <arg column="is_custom" javaType="java.lang.Boolean"/>
+            <arg column="icon_key" javaType="java.lang.String"/>
+            <arg column="base_type" javaType="java.lang.String"/>
+        </constructor>
+    </resultMap>
+
+    <sql id="categoryColumns">
+        category_id, parent_id, name, default_spending_type, user_id IS NOT NULL AS is_custom,
+        icon_key, default_spending_type AS base_type
+    </sql>
+
+    <select id="findAllCategories" resultMap="categoryRow">
+        SELECT c.category_id, c.parent_id, c.name,
+               COALESCE(cp.default_spending_type, c.default_spending_type) AS default_spending_type,
+               c.user_id IS NOT NULL AS is_custom, c.icon_key, c.default_spending_type AS base_type
+        FROM categories c
+        LEFT JOIN category_preferences cp ON cp.category_id = c.category_id AND cp.user_id = #{userId}
+        WHERE c.user_id IS NULL OR c.user_id = #{userId}
+        ORDER BY c.category_id
+    </select>
+
+    <select id="findAvailableChild" resultMap="categoryRow">
+        SELECT <include refid="categoryColumns"/>
+        FROM categories c
+        WHERE c.category_id = #{categoryId} AND (c.user_id IS NULL OR c.user_id = #{userId})
+          AND EXISTS (SELECT 1 FROM categories p WHERE p.category_id = c.parent_id
+                      AND p.parent_id IS NULL AND (p.user_id IS NULL OR p.user_id = #{userId}))
+    </select>
+
+    <!-- 같은 사용자의 동시 등록은 앞선 등록이 끝난 후 중복을 확인한다. -->
+    <select id="lockOwner" resultType="java.lang.Long">
+        SELECT user_id FROM users WHERE user_id = #{userId} FOR UPDATE
+    </select>
+
+    <select id="isAvailableParent" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM categories
+            WHERE category_id = #{parentId} AND parent_id IS NULL
+              AND (user_id IS NULL OR user_id = #{userId})
+        )
+    </select>
+
+    <select id="existsByName" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM categories
+            WHERE (user_id IS NULL OR user_id = #{userId})
+              AND parent_id &lt;=> #{parentId,jdbcType=BIGINT}
+              AND name = #{name}
+            <if test="excludeId != null">
+              AND category_id != #{excludeId}
+            </if>
+        )
+    </select>
+
+    <select id="findOwned" resultMap="categoryRow">
+        SELECT <include refid="categoryColumns"/>
+        FROM categories WHERE category_id = #{categoryId} AND user_id = #{userId}
+        FOR UPDATE
+    </select>
+
+    <update id="updateCategory">
+        UPDATE categories
+        SET name = #{item.name}, icon_key = #{item.iconKey,jdbcType=VARCHAR}
+        WHERE category_id = #{item.categoryId} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteOwnedChildren">
+        DELETE FROM categories WHERE parent_id = #{parentId} AND user_id = #{userId}
+    </delete>
+
+    <delete id="deleteCategory">
+        DELETE FROM categories WHERE category_id = #{categoryId} AND user_id = #{userId}
+    </delete>
+
+    <insert id="insertCategory">
+        INSERT INTO categories (user_id, parent_id, name, default_spending_type, icon_key)
+        VALUES (#{userId}, #{parentId,jdbcType=BIGINT}, #{name}, #{spendingType,jdbcType=VARCHAR},
+                #{iconKey,jdbcType=VARCHAR})
+    </insert>
+
+    <update id="updateIcon">
+        UPDATE categories SET icon_key = #{iconKey}
+        WHERE category_id = #{categoryId} AND user_id = #{userId} AND parent_id IS NULL
+    </update>
+
+    <!-- INSERT와 같은 트랜잭션의 연결에서 생성된 ID로 조회한다. -->
+    <select id="findInsertedCategory" resultMap="categoryRow">
+        SELECT <include refid="categoryColumns"/>
+        FROM categories WHERE category_id = LAST_INSERT_ID() AND user_id = #{userId}
+    </select>
+</mapper>

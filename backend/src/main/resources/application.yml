@@ -1,0 +1,70 @@
+logging:
+  level:
+    org.springframework.ai.retry.autoconfigure.SpringAiRetryAutoConfiguration: ERROR
+
+server:
+  port: 8080
+
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+spring:
+  application:
+    name: sobok
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  ai:
+    retry:
+      max-attempts: 1
+    openai:
+      api-key: ${GMS_KEY:__GMS_NOT_CONFIGURED__}
+      base-url: ${GMS_BASE_URL:http://127.0.0.1:1}
+      chat:
+        completions-path: /v1/chat/completions
+        options:
+          model: ${GMS_MODEL:gpt-4.1-mini}
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+sobok:
+  reports:
+    model: ${GMS_REPORT_MODEL:gpt-4.1-mini}
+    analysis-model: ${GMS_REPORT_ANALYSIS_MODEL:${sobok.reports.model}}
+    plan-tokens: ${GMS_REPORT_PLAN_TOKENS:120}
+    analysis-tokens: ${GMS_REPORT_ANALYSIS_TOKENS:420}
+    write-tokens: ${GMS_REPORT_WRITE_TOKENS:850}
+  ai:
+    enabled: ${GMS_ENABLED:true}
+    receipt-max-tokens: ${GMS_RECEIPT_MAX_TOKENS:1200}
+    receipt-long-max-tokens: ${GMS_RECEIPT_LONG_MAX_TOKENS:2400}
+    card-max-tokens: ${GMS_CARD_MAX_TOKENS:500}
+    simple-max-tokens: ${GMS_SIMPLE_MAX_TOKENS:240}
+
+mybatis:
+  mapper-locations: classpath:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /v3/api-docs
+    version: openapi_3_0
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /swagger-ui.html

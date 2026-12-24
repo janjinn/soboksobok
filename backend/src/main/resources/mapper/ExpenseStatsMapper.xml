@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssafy.sobok.mapper.ExpenseStatsMapper">
+    <!-- YearMonth에서 경계를 계산한다. DATETIME 컬럼은 그대로 두어 (user_id, spent_at) 인덱스를 활용한다. -->
+    <sql id="monthBounds">
+        <bind name="start" value="month.atDay(1)"/>
+        <bind name="end" value="month.plusMonths(1).atDay(1)"/>
+    </sql>
+
+    <sql id="selectedMonth">
+        e.user_id = #{userId} AND e.spent_at >= #{start} AND e.spent_at &lt; #{end}
+    </sql>
+
+    <!-- 환불·취소도 양수로 저장한다. 원결제에서 adjustedAmount를 다시 빼지 않는다. -->
+    <sql id="sign">
+        (CASE WHEN e.transaction_type = 'PAYMENT' THEN 1 ELSE -1 END)
+    </sql>
+
+    <!-- 두 달만 읽고, 거래가 없는 달과 전액 취소된 달을 건수로 구분한다. -->
+    <select id="comparison" resultType="com.ssafy.sobok.dto.ExpenseStatsDtos$ComparisonTotals">
+        <include refid="monthBounds"/>
+        <bind name="previous" value="start.minusMonths(1)"/>
+        SELECT COALESCE(SUM(CASE WHEN e.spent_at >= #{start}
+                            THEN <include refid="sign"/> * e.total_amount END), 0) AS amount,
+               COALESCE(SUM(CASE WHEN e.spent_at &lt; #{start}
+                            THEN <include refid="sign"/> * e.total_amount END), 0) AS previous_amount,
+               COUNT(CASE WHEN e.spent_at >= #{start} THEN 1 END) AS transaction_count
+        FROM expenses e
+        WHERE e.user_id = #{userId} AND e.spent_at >= #{previous} AND e.spent_at &lt; #{end}
+    </select>
+
+    <!-- 맨 앞 달의 전월 비교에만 쓰는 한 달까지 총 13개월을 읽고, LAG 계산 후 12개월만 반환한다. -->
+    <select id="performanceMonthly" resultType="com.ssafy.sobok.dto.GoalPerformanceDtos$MonthlyActual">
+        <bind name="from" value="month.minusMonths(12).atDay(1)"/>
+        <bind name="until" value="month.plusMonths(1).atDay(1)"/>
+        SELECT DATE_FORMAT(e.spent_at, '%Y-%m') AS `year_month`,
+               SUM(<include refid="sign"/> * e.total_amount) AS amount,
+               COUNT(*) AS transaction_count
+        FROM expenses e
+        WHERE e.user_id = #{userId} AND e.spent_at &gt;= #{from} AND e.spent_at &lt; #{until}
+        GROUP BY DATE_FORMAT(e.spent_at, '%Y-%m')
+    </select>
+
+    <select id="monthly" resultType="com.ssafy.sobok.dto.ExpenseStatsDtos$MonthTotal">
+        <include refid="monthBounds"/>
+        <bind name="baseline" value="start.minusMonths(12)"/>
+        WITH RECURSIVE calendar AS (
+            SELECT CAST(#{baseline} AS DATE) AS month_start
+            UNION ALL
+            SELECT month_start + INTERVAL 1 MONTH FROM calendar WHERE month_start &lt; #{start}
+        ),
+        totals AS (
+            SELECT DATE_FORMAT(e.spent_at, '%Y-%m') AS period,
+                   SUM(<include refid="sign"/> * e.total_amount) AS amount
+            FROM expenses e
+            WHERE e.user_id = #{userId} AND e.spent_at >= #{baseline} AND e.spent_at &lt; #{end}
+            GROUP BY DATE_FORMAT(e.spent_at, '%Y-%m')
+        ),
+        compared AS (
+            SELECT c.month_start, COALESCE(t.amount, 0) AS amount,
+                   LAG(COALESCE(t.amount, 0)) OVER (ORDER BY c.month_start) AS previous_amount
+            FROM calendar c
+            LEFT JOIN totals t ON t.period = DATE_FORMAT(c.month_start, '%Y-%m')
+        )
+        SELECT DATE_FORMAT(month_start, '%Y-%m') AS period, amount, previous_amount,
+               amount - previous_amount AS change_amount,
+               CASE WHEN previous_amount > 0
+                    THEN ROUND((amount - previous_amount) * 100.00 / previous_amount, 2)
+               END AS change_percent
+        FROM compared
+        WHERE month_start > #{baseline}
+        ORDER BY month_start
+    </select>
+
+    <select id="daily" resultType="com.ssafy.sobok.dto.ExpenseStatsDtos$DayTotal">
+        <include refid="monthBounds"/>
+        WITH RECURSIVE calendar AS (
+            SELECT CAST(#{start} AS DATE) AS spent_date
+            UNION ALL
+            SELECT spent_date + INTERVAL 1 DAY FROM calendar
+            WHERE spent_date + INTERVAL 1 DAY &lt; #{end}
+        ),
+        totals AS (
+            SELECT DATE(e.spent_at) AS spent_date, SUM(<include refid="sign"/> * e.total_amount) AS amount
+            FROM expenses e
+            WHERE <include refid="selectedMonth"/>
+            GROUP BY DATE(e.spent_at)
+        )
+        SELECT c.spent_date, COALESCE(t.amount, 0) AS amount
+        FROM calendar c LEFT JOIN totals t ON t.spent_date = c.spent_date
+        ORDER BY c.spent_date
+    </select>
+
+    <!-- 상품이 없으면 거래 한 줄, 있으면 상품 수만큼만 남는다. 단가 × 수량은 할인을 반영하지 못한다. -->
+    <sql id="classifiedLines">
+        SELECT COALESCE(i.category_id, e.category_id) AS category_id,
+               COALESCE(i.spending_type, e.spending_type) AS spending_type,
+               <include refid="sign"/> * COALESCE(i.item_amount, e.total_amount) AS amount
+        FROM expenses e
+        LEFT JOIN expense_items i ON i.expense_id = e.expense_id
+        WHERE <include refid="selectedMonth"/>
+    </sql>
+
+    <!-- 분류별 합산이 끝난 뒤 전체 행에 같은 조건을 적용한다. 음수 거래 자체는 생략 사유가 아니다. -->
+    <sql id="share">
+        CASE WHEN MIN(amount) OVER () >= 0 AND SUM(amount) OVER () > 0
+             THEN ROUND(amount * 100.00 / SUM(amount) OVER (), 2)
+        END AS share_percent
+    </sql>
+
+    <select id="byCategory" resultType="com.ssafy.sobok.dto.ExpenseStatsDtos$CategoryTotal">
+        <include refid="monthBounds"/>
+        WITH expense_lines AS (<include refid="classifiedLines"/>),
+        mapped AS (
+            SELECT COALESCE(p.category_id, other.category_id) AS category_id,
+                   COALESCE(p.name, '기타') AS category_name, l.amount
+            FROM expense_lines l
+            LEFT JOIN categories c ON c.category_id = l.category_id
+                                  AND (c.user_id IS NULL OR c.user_id = #{userId})
+            LEFT JOIN categories p ON p.category_id = c.parent_id AND p.parent_id IS NULL
+                                  AND (p.user_id IS NULL OR p.user_id = #{userId})
+            LEFT JOIN categories other ON p.category_id IS NULL AND other.user_id IS NULL
+                                      AND other.parent_id IS NULL AND other.name = '기타'
+        ),
+        totals AS (
+            SELECT category_id, category_name, SUM(amount) AS amount
+            FROM mapped
+            GROUP BY category_id, category_name
+        )
+        <!-- 전체 비중을 유지하고 순지출이 양수인 항목에만 순위를 준다. 동액은 공동 순위다. -->
+        SELECT category_id, category_name, amount, <include refid="share"/>,
+               CASE WHEN amount > 0 THEN RANK() OVER (ORDER BY amount DESC) END AS spending_rank
+        FROM totals
+        ORDER BY amount DESC, category_id
+    </select>
+
+    <select id="byTag" resultType="com.ssafy.sobok.dto.ExpenseStatsDtos$TagTotal">
+        <include refid="monthBounds"/>
+        WITH expense_lines AS (<include refid="classifiedLines"/>),
+        totals AS (
+            SELECT COALESCE(spending_type, 'UNCLASSIFIED') AS tag, SUM(amount) AS amount
+            FROM expense_lines
+            GROUP BY spending_type
+        ),
+        tags AS (
+            SELECT 'FIXED' AS tag UNION ALL SELECT 'VARIABLE'
+            UNION ALL SELECT tag FROM totals WHERE tag = 'UNCLASSIFIED'
+        ),
+        filled AS (
+            SELECT tags.tag, COALESCE(totals.amount, 0) AS amount
+            FROM tags LEFT JOIN totals ON totals.tag = tags.tag
+        )
+        SELECT tag, amount, <include refid="share"/>
+        FROM filled
+        ORDER BY FIELD(tag, 'FIXED', 'VARIABLE', 'UNCLASSIFIED')
+    </select>
+    <!-- 상품 있는 거래는 상품 실결제액만 사용한다. 두 달을 한 번에 읽어 신규/사라진 항목도 비교한다. -->
+    <select id="categoryPatterns" resultType="com.ssafy.sobok.dto.ConsumptionAnalysisDtos$ClassifiedTotal">
+        <include refid="monthBounds"/>
+        <bind name="previousStart" value="start.minusMonths(1)"/>
+        WITH analysis_expense_lines AS (
+            SELECT DATE_FORMAT(e.spent_at, '%Y-%m') AS period,
+                   COALESCE(i.category_id, e.category_id) AS category_id,
+                   COALESCE(i.spending_type, e.spending_type, 'UNCLASSIFIED') AS spending_type,
+                   <include refid="sign"/> * COALESCE(i.item_amount, e.total_amount) AS amount
+            FROM expenses e
+            LEFT JOIN expense_items i ON i.expense_id = e.expense_id
+            WHERE e.user_id = #{userId} AND e.spent_at >= #{previousStart} AND e.spent_at &lt; #{end}
+        ), mapped AS (
+            SELECT l.period, COALESCE(p.category_id, other.category_id) AS parent_id,
+                   COALESCE(p.name, '기타') AS parent_name,
+                   CASE WHEN p.category_id IS NOT NULL THEN c.category_id END AS category_id,
+                   CASE WHEN p.category_id IS NOT NULL THEN c.name ELSE '미분류' END AS category_name,
+                   l.spending_type, l.amount
+            FROM analysis_expense_lines l
+            LEFT JOIN categories c ON c.category_id = l.category_id
+                                  AND (c.user_id IS NULL OR c.user_id = #{userId})
+            LEFT JOIN categories p ON p.category_id = c.parent_id AND p.parent_id IS NULL
+                                  AND (p.user_id IS NULL OR p.user_id = #{userId})
+            LEFT JOIN categories other ON p.category_id IS NULL AND other.user_id IS NULL
+                                      AND other.parent_id IS NULL AND other.name = '기타'
+        )
+        SELECT period, parent_id, parent_name, category_id, category_name, spending_type,
+               SUM(amount) AS amount, COUNT(*) AS line_count
+        FROM mapped
+        GROUP BY period, parent_id, parent_name, category_id, category_name, spending_type
+        ORDER BY period, parent_id, category_id, spending_type
+    </select>
+</mapper>

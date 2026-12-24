@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssafy.sobok.mapper.ExpenseMapper">
+    <select id="findMonths" resultType="string">
+        SELECT DISTINCT DATE_FORMAT(spent_at, '%Y-%m') AS expense_month
+        FROM expenses
+        WHERE user_id = #{userId}
+        ORDER BY expense_month DESC
+    </select>
+    <select id="findDiscountCategory" resultType="long">
+        SELECT c.category_id FROM categories c JOIN categories p ON p.category_id=c.parent_id
+        WHERE c.user_id IS NULL AND p.user_id IS NULL AND p.name='할인' AND c.name='할인'
+        LIMIT 1
+    </select>
+
+    <!-- 상품 수만큼 결제 금액이 중복되지 않도록 거래 단위로 묶는다. -->
+    <sql id="summary">
+        SELECT e.expense_id, e.merchant_name, e.spent_at, e.total_amount, e.source_type,
+               e.transaction_type, c.name AS category_name, e.spending_type,
+               COUNT(i.item_id) AS item_count,
+               COUNT(CASE WHEN i.spending_type = 'FIXED' THEN 1 END) AS fixed_count,
+               SUM(CASE WHEN i.spending_type = 'FIXED' THEN i.item_amount ELSE 0 END) AS fixed_item_amount,
+               e.category_id, e.original_expense_id,
+               COALESCE((SELECT SUM(a.total_amount) FROM expenses a
+                         WHERE a.original_expense_id = e.expense_id AND a.user_id = #{userId}), 0) AS adjusted_amount,
+               EXISTS(SELECT 1 FROM expenses a WHERE a.original_expense_id = e.expense_id
+                      AND a.user_id = #{userId} AND a.transaction_type = 'CANCEL') AS cancelled,
+               e.created_at
+        FROM expenses e
+        LEFT JOIN categories c ON c.category_id = e.category_id
+                              AND (c.user_id IS NULL OR c.user_id = #{userId})
+        LEFT JOIN expense_items i ON i.expense_id = e.expense_id
+        WHERE e.user_id = #{userId}
+    </sql>
+
+    <!-- 먼저 등록순으로 거래를 고른 뒤 해당 거래의 상품만 집계한다. -->
+    <select id="findRecent" resultType="com.ssafy.sobok.dto.ExpenseDtos$Summary">
+        WITH recent AS (
+            SELECT expense_id
+            FROM expenses
+            WHERE user_id = #{userId}
+            ORDER BY created_at DESC, expense_id DESC
+            LIMIT #{size}
+        )
+        <include refid="summary"/>
+          AND e.expense_id IN (SELECT expense_id FROM recent)
+        GROUP BY e.expense_id, c.name
+        ORDER BY e.created_at DESC, e.expense_id DESC
+    </select>
+
+    <select id="findMonth" resultType="com.ssafy.sobok.dto.ExpenseDtos$Summary">
+        <include refid="summary"/>
+          AND e.spent_at >= #{start} AND e.spent_at &lt; #{end}
+        GROUP BY e.expense_id, c.name
+        ORDER BY e.spent_at DESC, e.expense_id DESC
+    </select>
+
+    <select id="findOne" resultType="com.ssafy.sobok.dto.ExpenseDtos$Summary">
+        <include refid="summary"/>
+          AND e.expense_id = #{expenseId}
+        GROUP BY e.expense_id, c.name
+    </select>
+
+    <select id="findAdjustments" resultType="com.ssafy.sobok.dto.ExpenseDtos$AdjustmentEntry">
+        SELECT expense_id, transaction_type, DATE(spent_at) AS date, total_amount AS amount
+        FROM expenses WHERE user_id = #{userId} AND original_expense_id = #{expenseId}
+        ORDER BY spent_at DESC, expense_id DESC
+    </select>
+
+    <select id="findItems" resultType="com.ssafy.sobok.dto.ExpenseDtos$ItemDetail">
+        SELECT i.item_id, i.item_name, i.quantity, i.unit_price, i.item_amount,
+               c.name AS category_name, i.spending_type, i.category_id,
+               COALESCE((SELECT SUM(r.item_amount) FROM expense_items r
+                         WHERE r.original_item_id = i.item_id), 0) AS adjusted_amount
+        FROM expense_items i
+        JOIN expenses e ON e.expense_id = i.expense_id
+        LEFT JOIN categories c ON c.category_id = i.category_id
+                              AND (c.user_id IS NULL OR c.user_id = #{userId})
+        WHERE e.user_id = #{userId} AND e.expense_id = #{expenseId}
+        ORDER BY i.item_id
+    </select>
+
+    <select id="findRequest" resultType="com.ssafy.sobok.mapper.ExpenseMapper$SavedRequest" useCache="false">
+        SELECT request_hash, expense_id FROM expense_save_requests
+        WHERE user_id = #{userId} AND request_key = #{key}
+    </select>
+
+    <insert id="saveRequest">
+        INSERT INTO expense_save_requests (user_id, request_key, request_hash, expense_id)
+        VALUES (#{userId}, #{key}, #{hash}, #{expenseId})
+    </insert>
+
+    <select id="countAvailableChildren" resultType="int">
+        SELECT COUNT(*)
+        FROM categories c JOIN categories p ON p.category_id = c.parent_id
+        WHERE p.parent_id IS NULL
+          AND (p.user_id IS NULL OR p.user_id = #{userId})
+          AND (c.user_id IS NULL OR c.user_id = #{userId})
+          AND c.category_id IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
+    <insert id="insertExpense">
+        INSERT INTO expenses (user_id, merchant_name, spent_at, total_amount, source_type,
+                              transaction_type, category_id, spending_type)
+        VALUES (#{userId}, TRIM(#{expense.merchantName}), #{expense.spentAt}, #{expense.totalAmount},
+                #{expense.sourceType}, 'PAYMENT',
+                #{expense.category.categoryId,jdbcType=BIGINT}, #{expense.category.spendingType,jdbcType=VARCHAR})
+    </insert>
+
+    <!-- 거래 INSERT 직후 같은 트랜잭션의 연결에서만 조회한다. -->
+    <select id="lastExpenseId" resultType="long" useCache="false">
+        SELECT LAST_INSERT_ID()
+    </select>
+
+    <update id="updateExpense">
+        UPDATE expenses SET merchant_name = TRIM(#{expense.merchantName}),
+            spent_at = #{expense.spentAt}, total_amount = #{expense.totalAmount},
+            category_id = #{expense.category.categoryId,jdbcType=BIGINT},
+            spending_type = #{expense.category.spendingType,jdbcType=VARCHAR}
+        WHERE expense_id = #{expenseId} AND user_id = #{userId} AND transaction_type = 'PAYMENT'
+    </update>
+
+    <insert id="insertAdjustment">
+        INSERT INTO expenses (user_id, original_expense_id, merchant_name, spent_at, total_amount,
+                              source_type, transaction_type, category_id, spending_type)
+        SELECT user_id, expense_id, merchant_name, #{spentAt}, #{amount}, source_type,
+               #{type}, category_id, spending_type
+        FROM expenses WHERE expense_id = #{expenseId} AND user_id = #{userId}
+    </insert>
+
+    <insert id="insertAdjustmentItems">
+        INSERT INTO expense_items (expense_id, original_item_id, item_name, quantity, unit_price,
+                                   item_amount, category_id, spending_type)
+        SELECT #{expenseId}, item_id, item_name, quantity, unit_price,
+               CASE item_id
+               <foreach collection="items" item="item">
+                   WHEN #{item.itemId} THEN #{item.amount}
+               </foreach>
+               END, category_id, spending_type
+        FROM expense_items WHERE expense_id = #{originalId} AND item_id IN
+        <foreach collection="items" item="item" open="(" separator="," close=")">#{item.itemId}</foreach>
+    </insert>
+
+    <delete id="deleteItems">
+        DELETE i FROM expense_items i JOIN expenses e ON e.expense_id = i.expense_id
+        WHERE e.expense_id = #{expenseId} AND e.user_id = #{userId}
+    </delete>
+
+    <delete id="deleteExpense">
+        DELETE FROM expenses WHERE expense_id = #{expenseId} AND user_id = #{userId}
+    </delete>
+
+    <insert id="insertItems">
+        INSERT INTO expense_items (expense_id, item_name, quantity, unit_price, item_amount,
+                                   category_id, spending_type) VALUES
+        <foreach collection="items" item="item" separator=",">
+            (#{expenseId}, TRIM(#{item.itemName}), #{item.quantity}, #{item.unitPrice,jdbcType=BIGINT},
+             #{item.itemAmount}, #{item.category.categoryId}, #{item.category.spendingType})
+        </foreach>
+    </insert>
+</mapper>

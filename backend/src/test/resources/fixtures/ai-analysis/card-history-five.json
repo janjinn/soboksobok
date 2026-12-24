@@ -1,0 +1,16 @@
+{
+  "currencyEvidence": "원",
+  "supportedDocument": true,
+  "documentCount": 5,
+  "englishReceipt": false,
+  "cardStatement": true,
+  "clippedTransactionCount": 1,
+  "transactionsComplete": true,
+  "transactions": [
+    {"c":"KRW","m":"11번가-SK PAY","d":"12-11T15:01:00","a":20380,"f":"LOW","k":11},
+    {"c":"KRW","m":"쿠팡이츠","d":"12-11T14:29:00","a":25000,"f":"LOW","k":11},
+    {"c":"KRW","m":"할리스커피","d":"12-08T12:52:00","a":4100,"f":"LOW","k":11},
+    {"c":"KRW","m":"씨유","d":"12-06T23:47:00","a":45000,"f":"LOW","k":11},
+    {"c":"KRW","m":"롯데쇼핑(주)롯데마트","d":"12-05T16:19:00","a":230000,"f":"LOW","k":11}
+  ]
+}

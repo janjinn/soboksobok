@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssafy.sobok.mapper.SpendingTypeMapper">
+    <insert id="setPreference">
+        INSERT INTO category_preferences (user_id, category_id, default_spending_type)
+        VALUES (#{userId}, #{categoryId}, #{type})
+        ON DUPLICATE KEY UPDATE default_spending_type = #{type}
+    </insert>
+
+    <delete id="clearPreference">
+        DELETE FROM category_preferences WHERE user_id = #{userId} AND category_id = #{categoryId}
+    </delete>
+
+    <delete id="clearChildPreferences">
+        DELETE cp FROM category_preferences cp
+        JOIN categories c ON c.category_id = cp.category_id
+        WHERE cp.user_id = #{userId} AND c.user_id = #{userId} AND c.parent_id = #{parentId}
+    </delete>
+
+    <!-- 카테고리 기본값이 나중에 변경되어도 저장된 지출의 태그를 그대로 표시한다. -->
+    <select id="findExpenseTags" resultType="com.ssafy.sobok.dto.SpendingTypeDtos$ExpenseTag">
+        SELECT e.expense_id, i.item_id, e.spent_at, e.merchant_name, i.item_name,
+               (CASE WHEN e.transaction_type = 'PAYMENT' THEN 1 ELSE -1 END)
+                   * COALESCE(i.item_amount, e.total_amount) AS amount, c.name AS category_name,
+               COALESCE(i.spending_type, e.spending_type) AS spending_type
+        FROM expenses e
+        LEFT JOIN expense_items i ON i.expense_id = e.expense_id
+        LEFT JOIN categories c ON c.category_id = COALESCE(i.category_id, e.category_id)
+                              AND (c.user_id IS NULL OR c.user_id = #{userId})
+        WHERE e.user_id = #{userId} AND e.spent_at >= #{start} AND e.spent_at &lt; #{end}
+        ORDER BY e.spent_at DESC, e.expense_id DESC, i.item_id
+    </select>
+
+    <update id="setExpenseType">
+        UPDATE expenses e SET e.spending_type = #{type}
+        WHERE e.expense_id = #{expenseId} AND e.user_id = #{userId}
+          AND NOT EXISTS (SELECT 1 FROM expense_items i WHERE i.expense_id = e.expense_id)
+    </update>
+
+    <update id="setItemType">
+        UPDATE expense_items i JOIN expenses e ON e.expense_id = i.expense_id
+        SET i.spending_type = #{type}
+        WHERE e.user_id = #{userId} AND e.expense_id = #{expenseId} AND i.item_id = #{itemId}
+    </update>
+</mapper>

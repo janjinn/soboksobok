@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ssafy.sobok.mapper.SavingsReportMapper">
+    <sql id="jobColumns">id,user_id,report_month,input_hash,status,snapshot_json,result_json,quiz_json,error_code,created_at</sql>
+    <select id="cached" resultType="com.ssafy.sobok.dto.SavingsReportDtos$Job">
+        SELECT <include refid="jobColumns"/> FROM savings_report_jobs WHERE user_id=#{userId} AND report_month=#{month} AND input_hash=#{hash}
+    </select>
+    <select id="find" resultType="com.ssafy.sobok.dto.SavingsReportDtos$Job">
+        SELECT <include refid="jobColumns"/> FROM savings_report_jobs WHERE user_id=#{userId} AND id=#{id}
+    </select>
+    <select id="latest" resultType="com.ssafy.sobok.dto.SavingsReportDtos$Job">
+        SELECT <include refid="jobColumns"/> FROM savings_report_jobs WHERE user_id=#{userId} AND report_month=#{month} ORDER BY sequence_id DESC LIMIT 1
+    </select>
+    <select id="active" resultType="com.ssafy.sobok.dto.SavingsReportDtos$Job">
+        SELECT <include refid="jobColumns"/> FROM savings_report_jobs WHERE user_id=#{userId} AND status='RUNNING' ORDER BY created_at LIMIT 1
+    </select>
+    <select id="previousCompleted" resultType="com.ssafy.sobok.dto.SavingsReportDtos$Job">
+        SELECT <include refid="jobColumns"/> FROM savings_report_jobs
+        WHERE user_id=#{userId} AND report_month &lt; #{month} AND status IN ('READY','FALLBACK') AND result_json IS NOT NULL
+        ORDER BY report_month DESC,sequence_id DESC LIMIT 1
+    </select>
+    <insert id="insert">
+        INSERT INTO savings_report_jobs (id,user_id,report_month,input_hash,status,snapshot_json,result_json,quiz_json,error_code,created_at)
+        VALUES (#{job.id},#{job.userId},#{job.reportMonth},#{job.inputHash},#{job.status},#{job.snapshotJson},#{job.resultJson},#{job.quizJson},#{job.errorCode},#{job.createdAt})
+    </insert>
+    <update id="finish">
+        UPDATE savings_report_jobs SET status=#{status},result_json=#{result},error_code=#{error}
+        WHERE user_id=#{userId} AND id=#{id} AND status='RUNNING'
+    </update>
+    <select id="trades" resultType="com.ssafy.sobok.dto.SavingsReportDtos$TradeLine">
+        SELECT e.expense_id,e.merchant_name,e.spent_at,
+            GREATEST(e.total_amount-COALESCE(a.amount,0),0) AS net_amount,
+            COALESCE(i.category_id,e.category_id) AS category_id,
+            COALESCE(SUM(i.item_amount-COALESCE(ia.amount,0)),GREATEST(e.total_amount-COALESCE(a.amount,0),0)) AS category_amount,
+            SUBSTRING_INDEX(GROUP_CONCAT(DISTINCT LEFT(i.item_name,24) ORDER BY i.item_name SEPARATOR ' / '),' / ',3) AS item_names
+        FROM expenses e
+        LEFT JOIN (SELECT original_expense_id,SUM(total_amount) amount FROM expenses WHERE user_id=#{userId} AND transaction_type IN ('REFUND','CANCEL') GROUP BY original_expense_id) a
+          ON a.original_expense_id=e.expense_id
+        LEFT JOIN expense_items i ON i.expense_id=e.expense_id
+        LEFT JOIN (SELECT r.original_item_id,SUM(r.item_amount) amount FROM expense_items r JOIN expenses re ON re.expense_id=r.expense_id
+                   WHERE re.user_id=#{userId} AND re.transaction_type IN ('REFUND','CANCEL') GROUP BY r.original_item_id) ia ON ia.original_item_id=i.item_id
+        WHERE e.user_id=#{userId} AND e.transaction_type='PAYMENT' AND e.spent_at &gt;= #{start} AND e.spent_at &lt; #{end}
+          AND COALESCE(i.spending_type,e.spending_type)='VARIABLE'
+          AND (i.item_id IS NULL OR i.item_amount &gt;= 0)
+          AND NOT EXISTS (SELECT 1 FROM categories dc JOIN categories dp ON dp.category_id=dc.parent_id WHERE dc.category_id=COALESCE(i.category_id,e.category_id) AND dp.user_id IS NULL AND dp.name='할인')
+          AND e.total_amount &gt; COALESCE(a.amount,0)
+        GROUP BY e.expense_id,e.merchant_name,e.spent_at,e.total_amount,a.amount,COALESCE(i.category_id,e.category_id)
+        ORDER BY e.spent_at,e.expense_id,category_id
+    </select>
+    <select id="latestPriorMonth" resultType="string">
+        SELECT DATE_FORMAT(MAX(spent_at),'%Y-%m') FROM expenses WHERE user_id=#{userId} AND spent_at &lt; #{before}
+    </select>
+    <select id="reflections" resultType="com.ssafy.sobok.dto.SavingsReportDtos$Reflection">
+        SELECT COALESCE(i.category_id,e.category_id) AS category_id,e.merchant_name,r.choice,
+            SUM(COALESCE(i.item_amount,e.total_amount)) AS amount,COUNT(DISTINCT e.expense_id) AS count,r.source_month
+        FROM consumption_reflections r JOIN expenses e ON e.expense_id=r.expense_id AND e.user_id=r.user_id
+        LEFT JOIN expense_items i ON i.expense_id=e.expense_id
+        WHERE r.user_id=#{userId} AND r.effective_month &lt;= #{month} AND r.source_month &gt;= #{since}
+          AND r.source_month &lt; #{month} AND e.updated_at &lt;= r.answered_at
+          AND DATE_FORMAT(e.spent_at,'%Y-%m')=r.source_month
+          AND NOT EXISTS (SELECT 1 FROM expenses a WHERE a.user_id=#{userId} AND a.original_expense_id=e.expense_id)
+          AND COALESCE(i.spending_type,e.spending_type)='VARIABLE'
+          AND (i.item_id IS NULL OR i.item_amount &gt;= 0)
+          AND NOT EXISTS (SELECT 1 FROM categories dc JOIN categories dp ON dp.category_id=dc.parent_id WHERE dc.category_id=COALESCE(i.category_id,e.category_id) AND dp.user_id IS NULL AND dp.name='할인')
+          AND COALESCE(i.category_id,e.category_id) IS NOT NULL
+        GROUP BY COALESCE(i.category_id,e.category_id),e.merchant_name,r.choice,r.source_month
+        ORDER BY category_id,e.merchant_name,r.choice,r.source_month
+    </select>
+    <select id="answers" resultType="com.ssafy.sobok.dto.SavingsReportDtos$SavedAnswer">
+        SELECT expense_id,choice FROM consumption_reflections WHERE user_id=#{userId} AND source_month=#{month}
+    </select>
+    <insert id="answer">
+        INSERT INTO consumption_reflections (user_id,expense_id,source_month,effective_month,choice)
+        SELECT #{userId},e.expense_id,#{month},#{effective},#{choice} FROM expenses e
+        WHERE e.user_id=#{userId} AND e.expense_id=#{expenseId} AND e.transaction_type='PAYMENT'
+          AND DATE_FORMAT(e.spent_at,'%Y-%m')=#{month}
+        ON DUPLICATE KEY UPDATE choice=VALUES(choice),answered_at=CURRENT_TIMESTAMP
+    </insert>
+</mapper>

@@ -1,0 +1,31 @@
+{
+  "currencyEvidence": "원",
+  "supportedDocument": true,
+  "documentCount": 1,
+  "englishReceipt": false,
+  "currency": "KRW",
+  "merchantName": "샘플 상점",
+  "spentAt": "2024-02-03T12:30:00",
+  "totalAmount": 6000,
+  "totalAmountVisible": true,
+  "totalAmountText": "6,000원",
+  "confidence": "HIGH",
+  "itemsComplete": true,
+  "items": [
+    {
+      "itemName": "우유",
+      "quantity": 2,
+      "unitPrice": 1600,
+      "itemAmount": 3000,
+      "categoryId": 11
+    },
+    {
+      "itemName": "과일",
+      "quantity": 1,
+      "unitPrice": 2000,
+      "itemAmount": 2000,
+      "categoryId": 12
+    }
+  ],
+  "categoryId": null
+}

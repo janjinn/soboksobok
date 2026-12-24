@@ -1,0 +1,22 @@
+{
+  "currencyEvidence": "원",
+  "supportedDocument": true,
+  "documentCount": 1,
+  "englishReceipt": false,
+  "currency": "KRW",
+  "merchantName": null,
+  "spentAt": null,
+  "totalAmount": null,
+  "confidence": "HIGH",
+  "itemsComplete": true,
+  "items": [
+    {
+      "itemName": null,
+      "quantity": null,
+      "unitPrice": null,
+      "itemAmount": null,
+      "categoryId": null
+    }
+  ],
+  "categoryId": null
+}

@@ -1,0 +1,15 @@
+{
+  "currencyEvidence": "원",
+  "supportedDocument": true,
+  "documentCount": 3,
+  "englishReceipt": false,
+  "paymentSms": true,
+  "clippedTransactionCount": 0,
+  "ignoredMessageCount": 1,
+  "transactionsComplete": true,
+  "transactions": [
+    {"c":"KRW","m":"농업협동조합","d":"07-13T19:56:00","a":10700,"f":"MEDIUM","k":null},
+    {"c":"KRW","m":"11번가","d":"2014-07-14T14:51:00","a":21770,"f":"HIGH","k":21},
+    {"c":"KRW","m":"11번가","d":"2014-07-15T11:07:00","a":43750,"f":"HIGH","k":21}
+  ]
+}

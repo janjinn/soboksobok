@@ -1,0 +1,1 @@
+{"merchantName":"샘플 상점","items":[{"itemName":"우유"

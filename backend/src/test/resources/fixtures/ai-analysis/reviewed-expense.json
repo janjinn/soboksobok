@@ -1,0 +1,21 @@
+{
+  "sourceType": "RECEIPT",
+  "transactionType": "PAYMENT",
+  "confirmed": true,
+  "merchantName": "검수 후 상점",
+  "spentAt": "2024-02-03T13:45:00",
+  "totalAmount": 7000,
+  "category": null,
+  "items": [
+    {
+      "itemName": "수정한 상품",
+      "quantity": 2,
+      "unitPrice": 3500,
+      "itemAmount": 7000,
+      "category": {
+        "categoryId": 11,
+        "spendingType": "VARIABLE"
+      }
+    }
+  ]
+}

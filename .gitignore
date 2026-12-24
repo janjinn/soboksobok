@@ -1,0 +1,73 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+secret/
+
+# IDE - STS / Eclipse
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+.springBeans
+.sts4-cache/
+
+# IDE - IntelliJ
+.idea/
+*.iml
+
+# IDE - VS Code
+.vscode/
+
+# Spring Boot / Maven
+**/target/
+*.class
+*.log
+HELP.md
+
+# Vue / Node.js
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.vite/
+npm-debug.log*
+
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secret.yml
+application-secret.yaml
+application-secret.properties
+
+# Local run configuration
+*.launch
+
+# Temporary files
+**/uploads/
+**/temp/
+*.pid
+*.sqlite
+*.sqlite3
+*.db
+
+# Local Codex instructions
+/AGENTS.md
+
+# Excluded from the public source snapshot
+/docs/산출물/
+/docs/*.pdf
+/docs/*.pptx
+/docs/*.ppt
+/docs/AI_IMPROVEMENT_PRESENTATION.*

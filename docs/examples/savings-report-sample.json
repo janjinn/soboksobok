@@ -1,0 +1,142 @@
+{
+  "description": "임시 계정의 합성 거래로 실제 GMS 호출·리포트 저장 및 재조회를 검증한 단일 예시. 성능 보장이나 평균값이 아닙니다.",
+  "verifiedAt": "2026-12-22T05:06:27.937Z",
+  "fixture": {
+    "month": "2026-11",
+    "transactionCount": 17,
+    "totalAmount": 710000,
+    "categories": [
+      {
+        "categoryId": 10,
+        "parentName": "식비",
+        "categoryName": "배달",
+        "spendingType": "VARIABLE"
+      },
+      {
+        "categoryId": 12,
+        "parentName": "식비",
+        "categoryName": "카페·음료",
+        "spendingType": "VARIABLE"
+      },
+      {
+        "categoryId": 13,
+        "parentName": "쇼핑",
+        "categoryName": "의류",
+        "spendingType": "VARIABLE"
+      }
+    ]
+  },
+  "configuration": {
+    "model": "gpt-4.1-mini",
+    "outputTokenCaps": {
+      "orchestratorPlan": 200,
+      "specialist": 400,
+      "orchestratorWrite": 800
+    }
+  },
+  "observedUsage": {
+    "calls": 3,
+    "inputTokens": 2372,
+    "outputTokens": 433,
+    "elapsedMs": 8225
+  },
+  "checks": {
+    "realAiCompleted": true,
+    "model": "gpt-4.1-mini",
+    "calls": 3,
+    "inputTokens": 2372,
+    "outputTokens": 433,
+    "descendingSavings": true,
+    "categoryScenarioCount": 2,
+    "analysisCount": 2,
+    "numericRepairs": 1,
+    "savedReadback": true,
+    "detailedMerchantItemsRetained": true,
+    "concreteAlternativesRetained": true,
+    "repairsLimitedToSummary": true
+  },
+  "result": {
+    "summary": "등록된 순지출은 710,000원입니다. 계산된 시나리오를 비교해 다음 달 예산을 정해보세요.",
+    "analysis": [
+      {
+        "categoryId": 10,
+        "text": "배달의민족에서 8회 32만원 지출 중 치킨 세트와 도시락 세트가 각 4만원으로 고액이다. 배달 횟수와 메뉴를 줄이고 저렴한 대체 식사 선택으로 비용을 낮출 수 있다."
+      },
+      {
+        "categoryId": 13,
+        "text": "11번가에서 3회 30만원 지출 중 셔츠, 운동화, 바지가 각각 10만원으로 고가 의류 구매가 반복된다. 구매 빈도 조절과 할인 상품 활용으로 지출을 줄일 수 있다."
+      }
+    ],
+    "simulations": [
+      {
+        "id": "S1",
+        "categoryId": 10,
+        "name": "배달",
+        "reductionPercent": 20,
+        "saving": 64000,
+        "afterAmount": 646000,
+        "remainingBudget": null,
+        "assumption": "같은 소비 규모가 이어진다는 가정의 비교값입니다. 이미 결제된 금액은 바뀌지 않습니다. 기존 규칙의 조정 범위와 이전 필수 평가를 반영했습니다."
+      },
+      {
+        "id": "S2",
+        "categoryId": 13,
+        "name": "의류",
+        "reductionPercent": 20,
+        "saving": 60000,
+        "afterAmount": 650000,
+        "remainingBudget": null,
+        "assumption": "같은 소비 규모가 이어진다는 가정의 비교값입니다. 이미 결제된 금액은 바뀌지 않습니다. 기존 규칙의 조정 범위와 이전 필수 평가를 반영했습니다."
+      },
+      {
+        "id": "COMBINED",
+        "categoryId": null,
+        "name": "두 시나리오 함께 적용",
+        "reductionPercent": 0,
+        "saving": 124000,
+        "afterAmount": 586000,
+        "remainingBudget": null,
+        "assumption": "같은 소비 규모가 이어진다는 가정의 비교값입니다. 이미 결제된 금액은 바뀌지 않습니다. 기존 규칙의 조정 범위와 이전 필수 평가를 반영했습니다."
+      }
+    ],
+    "actions": [
+      {
+        "scenarioId": "COMBINED",
+        "title": "배달과 의류 지출 동시 절감 방안",
+        "how": "배달 메뉴를 저렴한 식사로 대체하고 의류 구매 빈도를 줄이며 할인 상품을 활용해 비용을 절감한다."
+      }
+    ],
+    "trace": [
+      {
+        "role": "ORCHESTRATOR",
+        "tool": "analyze_and_simulate",
+        "categoryIds": [10, 13],
+        "outcome": "전문 AI에 분석 과제 위임"
+      },
+      {
+        "role": "SPECIALIST",
+        "tool": "simulate_savings",
+        "categoryIds": [10, 13],
+        "outcome": "서버가 비율·필수 보호·중복·금액을 검증하고 계산"
+      },
+      {
+        "role": "NARRATIVE_VALIDATION",
+        "tool": "repair_numeric_text",
+        "categoryIds": [10, 13],
+        "outcome": "실제 거래·카테고리에 맞는 설명으로 보완"
+      },
+      {
+        "role": "ORCHESTRATOR",
+        "tool": "compose_report",
+        "categoryIds": [10, 13],
+        "outcome": "분석·계산 결과를 채택하고 다음 달 계획 작성"
+      }
+    ],
+    "model": "gpt-4.1-mini",
+    "calls": 3,
+    "inputTokens": 2372,
+    "outputTokens": 433,
+    "notice": "확인되지 않은 숫자가 포함된 문장만 제외하고, 검증된 소비 분석과 실천 방법은 유지했습니다. 필요한 설명은 실제 거래 근거로 보완했습니다. 시뮬레이션은 가정이며 절약을 보장하지 않습니다. 진행 중인 달은 현재까지 등록된 거래 기준입니다."
+  },
+  "temporaryAccountRemoved": true
+}

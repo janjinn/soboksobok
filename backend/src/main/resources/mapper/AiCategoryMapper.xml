@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssafy.sobok.mapper.AiCategoryMapper">
+
+    <!-- Java record 생성자와 SQL 조회 결과 연결 -->
+    <resultMap
+        id="analysisCategoryMap"
+        type="com.ssafy.sobok.dto.AnalysisCategory">
+
+        <constructor>
+
+            <idArg
+                column="category_id"
+                javaType="java.lang.Long"/>
+
+            <arg
+                column="parent_name"
+                javaType="java.lang.String"/>
+
+            <arg
+                column="category_name"
+                javaType="java.lang.String"/>
+
+            <arg
+                column="spending_type"
+                javaType="java.lang.String"/>
+
+            <arg
+                column="is_fallback"
+                javaType="java.lang.Boolean"/>
+
+        </constructor>
+
+    </resultMap>
+
+
+    <!-- AI 분류에 필요한 카테고리 조회 -->
+    <select
+        id="findAvailableCategories"
+        resultMap="analysisCategoryMap">
+
+        SELECT
+            c.category_id,
+
+            p.name AS parent_name,
+
+            c.name AS category_name,
+
+            COALESCE(
+                cp.default_spending_type,
+                c.default_spending_type,
+                'VARIABLE'
+            ) AS spending_type,
+
+            CASE
+                WHEN c.user_id IS NULL
+                    AND p.user_id IS NULL
+                    AND p.name = '기타'
+                    AND c.name IN (
+                        '분류되지 않은 지출',
+                        '기타'
+                    )
+                THEN 1
+                ELSE 0
+            END AS is_fallback
+
+        FROM categories c
+
+        INNER JOIN categories p
+            ON c.parent_id = p.category_id
+
+        LEFT JOIN category_preferences cp
+            ON c.category_id = cp.category_id
+            AND cp.user_id = #{userId}
+
+        WHERE
+            c.parent_id IS NOT NULL
+
+            AND p.parent_id IS NULL
+
+            AND (
+                c.user_id IS NULL
+                OR c.user_id = #{userId}
+            )
+
+            AND (
+                p.user_id IS NULL
+                OR p.user_id = #{userId}
+            )
+
+        ORDER BY c.category_id
+
+    </select>
+
+</mapper>

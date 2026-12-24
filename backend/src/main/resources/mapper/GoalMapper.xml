@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ssafy.sobok.mapper.GoalMapper">
+
+    <resultMap id="goalMap" type="com.ssafy.sobok.domain.MonthlyGoal">
+        <id property="goalId" column="goal_id"/>
+        <result property="goalMonth" column="goal_month"/>
+        <result property="targetAmount" column="target_amount"/>
+    </resultMap>
+
+    <insert id="insertInitialGoal">
+
+        INSERT INTO monthly_goals (
+            user_id,
+            goal_month,
+            target_amount
+        )
+        VALUES (
+            #{userId},
+            #{goalMonth},
+            #{targetAmount}
+        )
+
+    </insert>
+
+    <select id="findEffectiveGoal" resultMap="goalMap">
+        SELECT goal_id, goal_month, target_amount
+        FROM monthly_goals
+        WHERE user_id = #{userId} AND goal_month &lt;= #{goalMonth}
+        ORDER BY goal_month DESC
+        LIMIT 1
+    </select>
+
+    <select id="findAllByUserId" resultMap="goalMap">
+        SELECT goal_id, goal_month, target_amount
+        FROM monthly_goals
+        WHERE user_id = #{userId}
+        ORDER BY goal_month DESC
+    </select>
+
+    <insert id="ensureDefaultGoal">
+        INSERT INTO monthly_goals (user_id, goal_month, target_amount)
+        VALUES (#{userId}, #{goalMonth}, 1000000)
+        ON DUPLICATE KEY UPDATE goal_id = goal_id
+    </insert>
+
+    <insert id="upsertGoal">
+        INSERT INTO monthly_goals (user_id, goal_month, target_amount)
+        VALUES (#{userId}, #{goalMonth}, #{targetAmount})
+        ON DUPLICATE KEY UPDATE target_amount = VALUES(target_amount)
+    </insert>
+
+</mapper>

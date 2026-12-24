@@ -1,0 +1,224 @@
+/* Muted page accents distinguish destinations; financial status colors keep the same meaning everywhere. */
+:root {
+  --tone-blue: #315e87;
+  --tone-blue-soft: #eaf1fa;
+  --tone-slate: #49637e;
+  --tone-slate-soft: #edf2f7;
+  --tone-teal: #28696c;
+  --tone-teal-soft: #e8f4f2;
+  --tone-lavender: #6d5987;
+  --tone-lavender-soft: #f1edf7;
+  --tone-green: #3d6a51;
+  --tone-green-soft: #eaf4ed;
+  --tone-indigo: #535e94;
+  --tone-indigo-soft: #eeeffa;
+  --tone-amber: #856133;
+  --tone-amber-soft: #faf1e4;
+  --tone-neutral: #536477;
+  --tone-neutral-soft: #eef1f5;
+  --tag-fixed: #6d5987;
+  --tag-fixed-soft: #f1edf7;
+  --tag-variable: #28696c;
+  --tag-variable-soft: #e8f4f2;
+}
+:root[data-theme='dark'] {
+  --tone-blue: #a8cdeb;
+  --tone-blue-soft: #1b324b;
+  --tone-slate: #b0c7df;
+  --tone-slate-soft: #203044;
+  --tone-teal: #a0d7cf;
+  --tone-teal-soft: #163631;
+  --tone-lavender: #cdbce6;
+  --tone-lavender-soft: #30283f;
+  --tone-green: #afd6b9;
+  --tone-green-soft: #20362a;
+  --tone-indigo: #bfc6f0;
+  --tone-indigo-soft: #282e49;
+  --tone-amber: #e9c58e;
+  --tone-amber-soft: #382e20;
+  --tone-neutral: #bac8d8;
+  --tone-neutral-soft: #25303e;
+  --tag-fixed: #cdbce6;
+  --tag-fixed-soft: #30283f;
+  --tag-variable: #a0d7cf;
+  --tag-variable-soft: #163631;
+}
+.section-theme {
+  --content-inset: 24px;
+  --section-color: var(--tone-blue);
+  --section-soft: var(--tone-blue-soft);
+  --section-button: #315e87;
+  --accent: var(--section-color);
+  --accent-soft: var(--section-soft);
+  --primary: var(--section-button);
+  --primary-hover: color-mix(in srgb, var(--section-button) 85%, #172b46);
+  --focus: var(--section-color);
+  --merged-primary: var(--section-button);
+  --merged-text: var(--text);
+  --merged-muted: var(--text-secondary);
+  --merged-border: var(--border);
+  --merged-surface: var(--surface);
+  --merged-soft: var(--surface-soft);
+  --merged-success: var(--success);
+  --merged-danger: var(--danger);
+}
+/* Keep card text on the same inset across pages, while headings follow the outer edge. */
+.app-content main .panel,
+.app-content main .card,
+.app-content main .generation-banner,
+.app-content main > .notice,
+.app-content main > section:not([class]) {
+  padding-inline: var(--content-inset);
+}
+.app-content main > header h1,
+.app-content main > header p,
+.app-content .page-header h1,
+.app-content .page-header p {
+  margin-inline: 0;
+}
+.app-content main :is(.panel, .card) > :is(h2, h3, p) {
+  margin-inline: 0;
+}
+@media (max-width: 680px) {
+  .app-content.section-theme {
+    --content-inset: 18px;
+  }
+}
+.section-theme[data-section='expenses'] {
+  --section-color: var(--tone-slate);
+  --section-soft: var(--tone-slate-soft);
+  --section-button: #49637e;
+}
+.section-theme[data-section='entry'] {
+  --section-color: var(--tone-teal);
+  --section-soft: var(--tone-teal-soft);
+  --section-button: #28696c;
+}
+.section-theme[data-section='categories'] {
+  --section-color: var(--tone-lavender);
+  --section-soft: var(--tone-lavender-soft);
+  --section-button: #6d5987;
+}
+.section-theme[data-section='goals'] {
+  --section-color: var(--tone-green);
+  --section-soft: var(--tone-green-soft);
+  --section-button: #3d6a51;
+}
+.section-theme[data-section='analysis'] {
+  --section-color: var(--tone-indigo);
+  --section-soft: var(--tone-indigo-soft);
+  --section-button: #535e94;
+}
+.section-theme[data-section='reports'] {
+  --section-color: var(--tone-amber);
+  --section-soft: var(--tone-amber-soft);
+  --section-button: #856133;
+}
+.section-theme[data-section='account'] {
+  --section-color: var(--tone-neutral);
+  --section-soft: var(--tone-neutral-soft);
+  --section-button: #536477;
+}
+.app-content.section-theme {
+  background: linear-gradient(
+    145deg,
+    var(--section-soft) 0%,
+    color-mix(in srgb, var(--section-soft) 45%, var(--page)) 55%,
+    var(--page) 100%
+  );
+  background-attachment: fixed;
+}
+.app-content main > header h1,
+.app-content .expense-upload-page .page-header h1 {
+  color: var(--accent);
+}
+.nav-link.section-theme > svg {
+  box-sizing: content-box;
+  padding: 5px;
+  flex-shrink: 0;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+.nav-link.section-theme.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  outline: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  outline-offset: -1px;
+}
+/* Highlight the amount without painting every supporting card in the same accent. */
+.metric-card {
+  --metric-color: var(--tone-slate);
+  --metric-soft: var(--tone-slate-soft);
+}
+.metric-spend {
+  --metric-color: var(--tone-blue);
+  --metric-soft: var(--tone-blue-soft);
+}
+.metric-budget {
+  --metric-color: var(--tone-lavender);
+  --metric-soft: var(--tone-lavender-soft);
+}
+.metric-positive {
+  --metric-color: var(--success);
+  --metric-soft: var(--success-soft);
+}
+.metric-negative {
+  --metric-color: var(--danger);
+  --metric-soft: var(--danger-soft);
+}
+.app-content .metric-card.metric-card {
+  border: 1px solid color-mix(in srgb, var(--metric-color) 28%, var(--border));
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--metric-color) 7%, transparent);
+  background: linear-gradient(135deg, var(--metric-soft), var(--surface) 85%);
+}
+.app-content .metric-card > strong {
+  color: var(--metric-color);
+  font-variant-numeric: tabular-nums;
+}
+.app-content .metric-card > h2 > svg {
+  color: var(--metric-color);
+}
+.app-content .expense-total-strip {
+  margin-top: 18px;
+  padding: 16px;
+  gap: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.app-content .expense-total-strip > strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.app-content .goal-columns > .card:first-child {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.app-content .goal-columns .amount-input {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.app-content .goal-columns #target-amount {
+  color: var(--accent);
+}
+.app-content .generation-banner {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+}
+.app-content .scenario-grid > article {
+  border-color: color-mix(in srgb, var(--success) 28%, var(--border));
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--success) 6%, transparent);
+}
+.app-content .scenario-grid > article > strong {
+  color: var(--success);
+}
+.app-content .scenario-grid > article:first-child {
+  background: var(--success-soft);
+}
+@media (max-width: 760px) {
+  .app-content .expense-total-strip {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "currencyEvidence": "원",
+  "supportedDocument": true,
+  "documentCount": 1,
+  "englishReceipt": false,
+  "currency": "KRW",
+  "merchantName": "주유소",
+  "spentAt": "10/07 13:27",
+  "totalAmount": 30000,
+  "confidence": "MEDIUM",
+  "categoryId": null
+}
