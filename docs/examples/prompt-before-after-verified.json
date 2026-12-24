@@ -1,0 +1,506 @@
+{
+  "scope": "Saved actual GMS calls; no new paid calls. Not a benchmark or a prompt-only controlled experiment.",
+  "receipt": {
+    "model": "gpt-4.1-mini",
+    "normalOutputCap": 1200,
+    "initialComparison": [
+      {
+        "image": "영수증테스트.jpg",
+        "variant": "baseline",
+        "errorCode": null,
+        "totalAmount": 8560,
+        "itemCount": 6,
+        "knownItemAmountSum": 8560,
+        "firstUnitPrice": 1350,
+        "firstItemAmount": 1350,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedTotal8560": true,
+          "sixPrintedAmounts": true,
+          "sixQuantitiesOne": true,
+          "milkName": true,
+          "onionName": true,
+          "perillaName": true
+        }
+      },
+      {
+        "image": "영수증테스트.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 8560,
+        "itemCount": 6,
+        "knownItemAmountSum": 8560,
+        "firstUnitPrice": 1350,
+        "firstItemAmount": 1350,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedTotal8560": true,
+          "sixPrintedAmounts": true,
+          "sixQuantitiesOne": true,
+          "milkName": true,
+          "onionName": true,
+          "perillaName": true
+        }
+      },
+      {
+        "image": "영수증3.jpg",
+        "variant": "baseline",
+        "errorCode": null,
+        "totalAmount": null,
+        "itemCount": 5,
+        "knownItemAmountSum": 24100,
+        "firstUnitPrice": 0,
+        "firstItemAmount": 0,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "missingTotalBlank": true,
+          "fivePrintedAmounts": true,
+          "itemSum24100": true
+        }
+      },
+      {
+        "image": "영수증3.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": null,
+        "itemCount": 5,
+        "knownItemAmountSum": 24100,
+        "firstUnitPrice": 0,
+        "firstItemAmount": 0,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "missingTotalBlank": true,
+          "fivePrintedAmounts": true,
+          "itemSum24100": true
+        }
+      },
+      {
+        "image": "영수증4.jpg",
+        "variant": "baseline",
+        "errorCode": null,
+        "totalAmount": 29200,
+        "itemCount": 8,
+        "knownItemAmountSum": 31200,
+        "firstUnitPrice": 8000,
+        "firstItemAmount": 8000,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedTotal29200": true,
+          "firstRow6000": false,
+          "eightPrintedAmounts": false
+        }
+      },
+      {
+        "image": "영수증4.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 29200,
+        "itemCount": 8,
+        "knownItemAmountSum": 29200,
+        "firstUnitPrice": 8000,
+        "firstItemAmount": 6000,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedTotal29200": true,
+          "firstRow6000": true,
+          "eightPrintedAmounts": true
+        }
+      },
+      {
+        "image": "메뉴판.jpg",
+        "variant": "baseline",
+        "errorCode": "SOURCE_TYPE_MISMATCH",
+        "totalAmount": null,
+        "itemCount": 0,
+        "knownItemAmountSum": 0,
+        "firstUnitPrice": null,
+        "firstItemAmount": null,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "expectedRejection": false
+        }
+      },
+      {
+        "image": "메뉴판.jpg",
+        "variant": "md",
+        "errorCode": "SOURCE_TYPE_MISMATCH",
+        "totalAmount": null,
+        "itemCount": 0,
+        "knownItemAmountSum": 0,
+        "firstUnitPrice": null,
+        "firstItemAmount": null,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "expectedRejection": false
+        }
+      }
+    ],
+    "dateAndRejectionRevision": [
+      {
+        "image": "영수증테스트.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 8560,
+        "itemCount": 6,
+        "knownItemAmountSum": 8560,
+        "firstUnitPrice": 1350,
+        "firstItemAmount": 1350,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedDateTime": true,
+          "printedTotal8560": true,
+          "sixPrintedAmounts": true,
+          "sixQuantitiesOne": true,
+          "milkName": true,
+          "onionName": true,
+          "perillaName": true
+        }
+      },
+      {
+        "image": "영수증3.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": null,
+        "itemCount": 5,
+        "knownItemAmountSum": 11600,
+        "firstUnitPrice": 0,
+        "firstItemAmount": 0,
+        "missingItemAmountCount": 1,
+        "checks": {
+          "missingTotalBlank": true,
+          "fivePrintedAmounts": false,
+          "itemSum24100": false
+        }
+      },
+      {
+        "image": "영수증4.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 29200,
+        "itemCount": 8,
+        "knownItemAmountSum": 31200,
+        "firstUnitPrice": 8000,
+        "firstItemAmount": 8000,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedDateTime": true,
+          "firstUnitPrice6000": false,
+          "printedTotal29200": true,
+          "firstRow6000": false,
+          "eightPrintedAmounts": false
+        }
+      },
+      {
+        "image": "메뉴판.jpg",
+        "variant": "md",
+        "errorCode": "UNSUPPORTED_IMAGE",
+        "totalAmount": null,
+        "itemCount": 0,
+        "knownItemAmountSum": 0,
+        "firstUnitPrice": null,
+        "firstItemAmount": null,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "expectedRejection": true
+        }
+      }
+    ],
+    "numericFocusRevision": [
+      {
+        "image": "영수증4.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 29200,
+        "itemCount": 8,
+        "knownItemAmountSum": 29200,
+        "firstUnitPrice": 8000,
+        "firstItemAmount": 6000,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedDateTime": true,
+          "printedTotal29200": true,
+          "firstRow6000": true,
+          "eightPrintedAmounts": true,
+          "printedUnitPrice8000": true
+        }
+      },
+      {
+        "image": "영수증4.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 29200,
+        "itemCount": 8,
+        "knownItemAmountSum": 29200,
+        "firstUnitPrice": 8000,
+        "firstItemAmount": 6000,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedDateTime": true,
+          "printedTotal29200": true,
+          "firstRow6000": true,
+          "eightPrintedAmounts": true,
+          "printedUnitPrice8000": true
+        }
+      },
+      {
+        "image": "영수증4.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 29200,
+        "itemCount": 8,
+        "knownItemAmountSum": 29200,
+        "firstUnitPrice": 8000,
+        "firstItemAmount": 6000,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedDateTime": true,
+          "printedTotal29200": true,
+          "firstRow6000": true,
+          "eightPrintedAmounts": true,
+          "printedUnitPrice8000": true
+        }
+      },
+      {
+        "image": "영수증테스트.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": 8560,
+        "itemCount": 6,
+        "knownItemAmountSum": 8560,
+        "firstUnitPrice": 1350,
+        "firstItemAmount": 1350,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "printedDateTime": true,
+          "printedTotal8560": true,
+          "sixPrintedAmounts": true,
+          "sixQuantitiesOne": true,
+          "milkName": true,
+          "onionName": true,
+          "perillaName": true
+        }
+      },
+      {
+        "image": "영수증3.jpg",
+        "variant": "md",
+        "errorCode": null,
+        "totalAmount": null,
+        "itemCount": 5,
+        "knownItemAmountSum": 11600,
+        "firstUnitPrice": 0,
+        "firstItemAmount": 0,
+        "missingItemAmountCount": 1,
+        "checks": {
+          "missingTotalBlank": true,
+          "matchesPriorReviewAmounts": false,
+          "matchesPriorReviewSum24100": false
+        }
+      },
+      {
+        "image": "메뉴판.jpg",
+        "variant": "md",
+        "errorCode": "UNSUPPORTED_IMAGE",
+        "totalAmount": null,
+        "itemCount": 0,
+        "knownItemAmountSum": 0,
+        "firstUnitPrice": null,
+        "firstItemAmount": null,
+        "missingItemAmountCount": 0,
+        "checks": {
+          "expectedRejection": true
+        }
+      }
+    ],
+    "longReceiptTrials": {
+      "printedReference": {
+        "items": 24,
+        "quantity": 30,
+        "total": 14400
+      },
+      "originalUpperLower": [
+        {
+          "image": "codex-clipboard-f51e2195-ab6a-4a20-89d0-c97c07535ee4.png",
+          "variant": "md",
+          "errorCode": null,
+          "totalAmount": 14400,
+          "itemCount": 24,
+          "knownItemAmountSum": 14600,
+          "firstUnitPrice": 300,
+          "firstItemAmount": 300,
+          "missingItemAmountCount": 0,
+          "checks": {
+            "printedTotal14400": true,
+            "itemsComplete": true,
+            "lineAmountsInOrder": false,
+            "printedDate": true,
+            "quantity30": true,
+            "itemSum14400": false,
+            "items24": true
+          }
+        },
+        {
+          "image": "codex-clipboard-f51e2195-ab6a-4a20-89d0-c97c07535ee4.png",
+          "variant": "md",
+          "errorCode": null,
+          "totalAmount": 14400,
+          "itemCount": 24,
+          "knownItemAmountSum": 14600,
+          "firstUnitPrice": 300,
+          "firstItemAmount": 300,
+          "missingItemAmountCount": 0,
+          "checks": {
+            "printedTotal14400": true,
+            "itemsComplete": true,
+            "lineAmountsInOrder": false,
+            "printedDate": true,
+            "quantity30": true,
+            "itemSum14400": false,
+            "items24": true
+          }
+        }
+      ],
+      "additionalLowerFocusNotAdopted": [
+        {
+          "image": "codex-clipboard-f51e2195-ab6a-4a20-89d0-c97c07535ee4.png",
+          "variant": "md",
+          "errorCode": null,
+          "totalAmount": 14400,
+          "itemCount": 24,
+          "knownItemAmountSum": 14600,
+          "firstUnitPrice": 300,
+          "firstItemAmount": 300,
+          "missingItemAmountCount": 0,
+          "checks": {
+            "printedDate": true,
+            "lineAmountsInOrder": false,
+            "itemsComplete": true,
+            "printedTotal14400": true,
+            "items24": true,
+            "itemSum14400": false,
+            "quantity30": true
+          }
+        },
+        {
+          "image": "codex-clipboard-f51e2195-ab6a-4a20-89d0-c97c07535ee4.png",
+          "variant": "md",
+          "errorCode": null,
+          "totalAmount": 14400,
+          "itemCount": 24,
+          "knownItemAmountSum": 14600,
+          "firstUnitPrice": 300,
+          "firstItemAmount": 300,
+          "missingItemAmountCount": 0,
+          "checks": {
+            "printedDate": true,
+            "lineAmountsInOrder": false,
+            "itemsComplete": true,
+            "printedTotal14400": true,
+            "items24": true,
+            "itemSum14400": false,
+            "quantity30": true
+          }
+        }
+      ]
+    },
+    "notes": [
+      "Printed unit price 8000 and paid line amount 6000 are separate observations; unit price was not automatically corrected.",
+      "For receipt3, previous 24100 is the earlier extracted/review arithmetic result, not proof all printed line amounts were independently readable.",
+      "Some raw source image files are not published. Counts are sample observations, not general accuracy."
+    ]
+  },
+  "report": {
+    "samePurchaseListVerified": true,
+    "month": "2026-11",
+    "currentMonthTransactions": 17,
+    "previousMonthTransactions": 3,
+    "registeredNetAmount": 710000,
+    "sameBudgetOverviewVerified": true,
+    "intervention": "Prompt instructions and numeric-sentence preservation/validation changed together. Figures are final user-facing report results.",
+    "before": {
+      "recordedAt": "2026-12-22T04:57:27.321Z",
+      "model": "gpt-4.1-mini",
+      "calls": 3,
+      "inputTokens": 2311,
+      "outputTokens": 421,
+      "numericRepairs": 3,
+      "summary": "등록된 순지출은 710,000원입니다. 계산된 시나리오를 비교해 다음 달 예산을 정해보세요.",
+      "analysis": [
+        {
+          "categoryId": 10,
+          "text": "배달의민족의 누적 320,000원(8회)를 먼저 확인해보세요. 이 항목의 등록 지출 320,000원에서 64,000원을 조정하는 가정입니다."
+        },
+        {
+          "categoryId": 13,
+          "text": "11번가에서 3회 30만원 지출, 셔츠·운동화·바지 각 10만원 고가 의류 구매 집중됨. 20% 절약 시 최대 6만원 절감 예상."
+        }
+      ],
+      "actions": [
+        {
+          "scenarioId": "COMBINED",
+          "title": "배달·의류 고액 구매 절약 병행",
+          "how": "계산된 124,000원 조정안을 참고하되 필수 소비는 유지하고 실행 가능 여부를 확인해주세요."
+        }
+      ],
+      "simulations": [
+        {
+          "id": "S1",
+          "name": "배달",
+          "saving": 64000
+        },
+        {
+          "id": "S2",
+          "name": "의류",
+          "saving": 60000
+        },
+        {
+          "id": "COMBINED",
+          "name": "두 시나리오 함께 적용",
+          "saving": 124000
+        }
+      ]
+    },
+    "after": {
+      "recordedAt": "2026-12-22T05:06:27.937Z",
+      "model": "gpt-4.1-mini",
+      "calls": 3,
+      "inputTokens": 2372,
+      "outputTokens": 433,
+      "numericRepairs": 1,
+      "summary": "등록된 순지출은 710,000원입니다. 계산된 시나리오를 비교해 다음 달 예산을 정해보세요.",
+      "analysis": [
+        {
+          "categoryId": 10,
+          "text": "배달의민족에서 8회 32만원 지출 중 치킨 세트와 도시락 세트가 각 4만원으로 고액이다. 배달 횟수와 메뉴를 줄이고 저렴한 대체 식사 선택으로 비용을 낮출 수 있다."
+        },
+        {
+          "categoryId": 13,
+          "text": "11번가에서 3회 30만원 지출 중 셔츠, 운동화, 바지가 각각 10만원으로 고가 의류 구매가 반복된다. 구매 빈도 조절과 할인 상품 활용으로 지출을 줄일 수 있다."
+        }
+      ],
+      "actions": [
+        {
+          "scenarioId": "COMBINED",
+          "title": "배달과 의류 지출 동시 절감 방안",
+          "how": "배달 메뉴를 저렴한 식사로 대체하고 의류 구매 빈도를 줄이며 할인 상품을 활용해 비용을 절감한다."
+        }
+      ],
+      "simulations": [
+        {
+          "id": "S1",
+          "name": "배달",
+          "saving": 64000
+        },
+        {
+          "id": "S2",
+          "name": "의류",
+          "saving": 60000
+        },
+        {
+          "id": "COMBINED",
+          "name": "두 시나리오 함께 적용",
+          "saving": 124000
+        }
+      ]
+    }
+  }
+}
