@@ -46,7 +46,7 @@
 
 ## 서비스 영상
 
-![소복소복 서비스 시연 영상](docs/videos/service-demo.mp4)
+https://github.com/user-attachments/assets/c97cf524-e577-4b0b-b6ae-0d77a33da98f
 
 [서비스 영상 열기 · 3분 30초 · 무음](docs/videos/service-demo.mp4)
 
