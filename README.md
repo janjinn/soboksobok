@@ -1,7 +1,6 @@
 <div align="center">
   <img src="frontend/public/snowman.svg" width="76" alt="소복소복 눈사람 심볼" />
   <h1>소복소복 · soboksobok</h1>
-  <p><a href="https://github.com/janjinn/soboksobok">GitHub 저장소</a></p>
   <p><strong>작은 기록이 쌓여, 더 나은 소비 습관으로.</strong></p>
   <p>이미지로 지출을 기록하고, 직접 확인하고, 다음 달의 절약 계획까지 만드는 AI 소비 관리 서비스</p>
   <p><code>Vue 3</code> · <code>Spring Boot</code> · <code>Spring AI</code> · <code>MySQL</code> · <code>GMS</code></p>
